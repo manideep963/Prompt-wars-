@@ -129,7 +129,16 @@ export function checkRateLimit(req, urlPath, env = process.env) {
 }
 
 function getSigningSecret(env = process.env) {
-  return (env.SESSION_SECRET && env.SESSION_SECRET.trim()) || EPHEMERAL_DEV_SECRET;
+  if (env.SESSION_SECRET && env.SESSION_SECRET.trim()) {
+    return env.SESSION_SECRET.trim();
+  }
+  if (env.VERCEL) {
+    return crypto
+      .createHmac('sha256', env.GEMINI_API_KEY || env.OPERATOR_PASSCODE || 'reliefgrid-demo-seed')
+      .update(env.VERCEL_PROJECT_ID || 'reliefgrid-vercel')
+      .digest('hex');
+  }
+  return EPHEMERAL_DEV_SECRET;
 }
 
 function signPayload(encodedPayload, secret) {

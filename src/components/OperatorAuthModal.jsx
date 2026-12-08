@@ -5,7 +5,7 @@ export default function OperatorAuthModal({
   open,
   onClose,
   onLogin,
-  usingDefaultPasscode,
+  usingDefaultPasscode = true,
 }) {
   const [username, setUsername] = useState('commander');
   const [passcode, setPasscode] = useState(null);
@@ -117,10 +117,15 @@ export default function OperatorAuthModal({
 
         {usingDefaultPasscode && (
           <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
-            Demo passcode active (<code className="font-mono">commander</code> /{' '}
-            <code className="font-mono">relief-cmd-2026</code>). Set{' '}
-            <code className="font-mono">OPERATOR_PASSCODE</code> in <code className="font-mono">.env</code>{' '}
-            for production.
+            <div>
+              <strong>Demo Credentials:</strong> Username:{' '}
+              <code className="font-mono font-semibold text-amber-100">commander</code> · Passcode:{' '}
+              <code className="font-mono font-semibold text-amber-100">relief-cmd-2026</code>
+            </div>
+            <div className="mt-0.5 text-[10px] text-amber-200/80">
+              Pre-filled below for testing. Set <code className="font-mono">OPERATOR_PASSCODE</code> in{' '}
+              <code className="font-mono">.env</code> to require a custom password.
+            </div>
           </div>
         )}
 

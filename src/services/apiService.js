@@ -166,7 +166,7 @@ export async function fetchAuthSession() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } catch {
-    return { authenticated: false, operator: null, usingDefaultPasscode: false };
+    return { authenticated: false, operator: null, usingDefaultPasscode: true };
   }
 }
 

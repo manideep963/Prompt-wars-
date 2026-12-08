@@ -47,7 +47,7 @@ export function useLiveTelemetry({
   const [authSession, setAuthSession] = useState({
     authenticated: false,
     operator: null,
-    usingDefaultPasscode: false,
+    usingDefaultPasscode: true,
   });
 
   const didInitialFetchRef = useRef(false);

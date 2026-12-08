@@ -1,6 +1,5 @@
 import { handleApiRequest } from '../server/apiHandlers.js';
 
-// Disable Vercel's pre-parser so server/apiHandlers.js reads & validates raw streams identically to Node/Vite.
 export const config = {
   api: {
     bodyParser: false,
@@ -8,6 +7,14 @@ export const config = {
 };
 
 export default async function handler(req, res) {
+  const parsed = new URL(req.url || '/', 'http://localhost');
+  const rgPath = parsed.searchParams.get('__rgPath');
+  if (rgPath !== null) {
+    parsed.searchParams.delete('__rgPath');
+    const restQs = parsed.searchParams.toString();
+    req.url = `/api/${rgPath.replace(/^\/+/, '')}${restQs ? `?${restQs}` : ''}`;
+  }
+
   const handled = await handleApiRequest(req, res, process.env);
   if (handled === false) {
     res.statusCode = 404;
