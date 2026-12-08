@@ -49,7 +49,12 @@ export function getAllowedOrigins(env = process.env) {
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
-  return [...new Set([...DEFAULT_ALLOWED_ORIGINS, ...configured])];
+  const vercelOrigins = [
+    env.VERCEL_URL ? `https://${env.VERCEL_URL}` : '',
+    env.VERCEL_BRANCH_URL ? `https://${env.VERCEL_BRANCH_URL}` : '',
+    env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
+  ].filter(Boolean);
+  return [...new Set([...DEFAULT_ALLOWED_ORIGINS, ...vercelOrigins, ...configured])];
 }
 
 export function applySecurityHeaders(req, res, env = process.env) {
