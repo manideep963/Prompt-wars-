@@ -77,7 +77,7 @@ export default function OfficialAlertsPanel({
             );
           })}
           {alertsData?.fetchedAt && (
-            <span className="ml-auto font-mono text-[10px] text-slate-500">
+            <span className="ml-auto font-mono text-[10px] text-slate-400">
               Synced: {new Date(alertsData.fetchedAt).toLocaleTimeString()}
             </span>
           )}
@@ -129,7 +129,7 @@ export default function OfficialAlertsPanel({
                     </span>
                   </div>
                   {alert.effectiveStart && (
-                    <span className="font-mono text-[10px] text-slate-500">
+                    <span className="font-mono text-[10px] text-slate-400">
                       {alert.effectiveStart}
                     </span>
                   )}
@@ -183,7 +183,7 @@ export default function OfficialAlertsPanel({
               : `Overpass Unavailable${facilitiesData?.error ? ` (${facilitiesData.error})` : ''}`}
           </span>
           {facilitiesData?.retrievedAt && (
-            <span className="font-mono text-[10px] text-slate-500">
+            <span className="font-mono text-[10px] text-slate-400">
               Retrieved: {new Date(facilitiesData.retrievedAt).toLocaleTimeString()}
             </span>
           )}
@@ -232,7 +232,7 @@ export default function OfficialAlertsPanel({
                     </span>
                     <span className="truncate font-medium text-slate-100">{fac.name}</span>
                   </div>
-                  <p className="mt-0.5 font-mono text-[10px] text-slate-500">
+                  <p className="mt-0.5 font-mono text-[10px] text-slate-400">
                     {fac.source} · {fac.lat.toFixed(4)}, {fac.lng.toFixed(4)}
                   </p>
                 </div>

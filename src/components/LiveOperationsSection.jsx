@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import {
-  AlertTriangle,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
@@ -9,8 +7,8 @@ import {
   ShieldAlert,
   Sparkles,
   Truck,
-  XCircle,
 } from 'lucide-react';
+import DeliveryCard from './DeliveryCard.jsx';
 import InteractiveMap from './InteractiveMap.jsx';
 import OfficialAlertsPanel from './OfficialAlertsPanel.jsx';
 import RainfallChart from './RainfallChart.jsx';
@@ -264,225 +262,19 @@ export default function LiveOperationsSection({
                 compute road routes.
               </div>
             ) : (
-              deliveries.map((del) => {
-                const isIntervention = del.status === 'HUMAN_INTERVENTION_REQUIRED' || del.requiresHumanIntervention;
-                const isBlocked = del.status === 'BLOCKED_NO_SAFE_ROUTE' || isIntervention;
-                const isUnavailable =
-                  !isIntervention &&
-                  !del.blockedByHazard &&
-                  (del.status === 'ROUTE_UNAVAILABLE' ||
-                    (!del.hasRoadGeometry && !del.hasRouteGeometry));
-                const isVerifiedState =
-                  !isBlocked &&
-                  !isUnavailable &&
-                  (del.routeVerification === 'VERIFIED' ||
-                    del.routeVerification === 'SIMULATED_WATERWAY_VERIFIED' ||
-                    del.routeVerification === 'SIMULATED_AMPHIBIOUS_VERIFIED' ||
-                    del.routeVerification === 'SIMULATED_AIR_AWAITING_AUTHORISATION');
-                const isRetrying = retryingDeliveryId === del.id;
-                const modeLabel = del.transportModeLabel || 'Road';
-                const modeBadgeClass =
-                  del.transportMode === 'WATER'
-                    ? 'border-blue-500/40 bg-blue-500/15 text-blue-300'
-                    : del.transportMode === 'AIR'
-                      ? 'border-purple-500/40 bg-purple-500/15 text-purple-300'
-                      : del.transportMode === 'AMPHIBIOUS'
-                        ? 'border-teal-500/40 bg-teal-500/15 text-teal-300'
-                        : 'border-slate-700 bg-slate-800/80 text-slate-300';
-
-                const statusText = isIntervention
-                  ? 'HUMAN INTERVENTION'
-                  : isBlocked
-                    ? 'BLOCKED'
-                    : isUnavailable
-                      ? 'UNAVAILABLE'
-                      : del.status === 'PENDING_APPROVAL'
-                        ? 'AWAITING APPROVAL'
-                        : `${del.progressPct}%`;
-
-                const reasonLine =
-                  del.recoveryReason ||
-                  del.failureReason ||
-                  del.safetyNotice ||
-                  null;
-
-                return (
-                  <article
-                    key={del.id}
-                    className={`rounded-lg border p-3 text-xs ${
-                      isBlocked
-                        ? 'border-red-500/40 bg-red-950/20'
-                        : 'border-slate-800 bg-[#070c16]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onSelectMapEntity({ type: 'delivery', data: del })}
-                        className="text-left font-mono font-semibold text-cyan-300 hover:underline"
-                      >
-                        {del.vehicleCallsign} → {del.reliefCentreId}
-                      </button>
-                      <span
-                        className={`font-mono text-[10px] font-semibold ${
-                          isBlocked
-                            ? 'text-red-300'
-                            : isUnavailable
-                              ? 'text-slate-400'
-                              : del.status === 'DELIVERED'
-                                ? 'text-emerald-300'
-                                : 'text-amber-300'
-                        }`}
-                      >
-                        {statusText}
-                      </span>
-                    </div>
-
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
-                      <span className={`rounded border px-1.5 py-0.5 font-mono ${modeBadgeClass}`}>
-                        Transport: {modeLabel}
-                      </span>
-                      {del.isSimulatedRoute && (
-                        <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 font-mono text-purple-300">
-                          SIMULATED CORRIDOR
-                        </span>
-                      )}
-                      {del.recoveryAttempts > 0 && (
-                        <span className="font-mono text-slate-400">
-                          Attempts: {del.recoveryAttempts}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      {del.supplierName} → {del.reliefCentreName} ({del.totalUnits} units
-                      {del.payloadWeightKg ? ` · ${del.payloadWeightKg} kg` : ''})
-                    </p>
-
-                    <div className="mt-1 font-mono text-[10px] text-slate-400">
-                      {del.distanceKm !== null
-                        ? `${del.transportMode === 'WATER' ? 'Water' : del.transportMode === 'AIR' ? 'Flight' : 'Road'}: ${del.distanceKm} km (~${del.etaMinutes}m · ${del.coordinateCount} pts)`
-                        : `Route unavailable (Est. direct: ${del.estimatedStraightLineKm} km)`}
-                    </div>
-
-                    {reasonLine && (
-                      <p className="mt-1 text-[11px] leading-snug text-slate-300">
-                        <span className="text-slate-500">Reason: </span>
-                        {reasonLine}
-                      </p>
-                    )}
-
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          del.status === 'DELIVERED'
-                            ? 'bg-emerald-500'
-                            : isBlocked
-                              ? 'bg-red-500'
-                              : del.transportMode === 'WATER'
-                                ? 'bg-blue-500'
-                                : del.transportMode === 'AIR'
-                                  ? 'bg-purple-500'
-                                  : del.status === 'PENDING_APPROVAL'
-                                    ? 'bg-amber-400'
-                                    : 'bg-cyan-400'
-                        }`}
-                        style={{ width: `${del.progressPct}%` }}
-                      />
-                    </div>
-
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span
-                        className={`inline-flex items-center gap-1 ${
-                          isBlocked
-                            ? 'text-red-300'
-                            : isUnavailable
-                              ? 'text-slate-400'
-                              : isVerifiedState
-                                ? 'text-emerald-300'
-                                : 'text-amber-300'
-                        }`}
-                        title={del.safetyNotice}
-                      >
-                        {isVerifiedState ? (
-                          <CheckCircle2 className="h-3 w-3" />
-                        ) : (
-                          <AlertTriangle className="h-3 w-3" />
-                        )}
-                        {isIntervention
-                          ? 'Human intervention required'
-                          : isBlocked
-                            ? 'Blocked by prohibited flood zone'
-                            : isUnavailable
-                              ? 'Routing service unavailable'
-                              : del.transportMode === 'AIR'
-                                ? 'Simulated air corridor ready'
-                                : del.transportMode === 'WATER'
-                                  ? 'Simulated water corridor ready'
-                                  : isVerifiedState
-                                    ? 'Route verified'
-                                    : 'Unverified road'}
-                      </span>
-
-                      <div className="flex items-center gap-2">
-                        {del.status !== 'DELIVERED' && (
-                          <button
-                            type="button"
-                            onClick={() => onRetryRoute(del.id)}
-                            disabled={isRetrying || autoTransitRunning}
-                            className="inline-flex items-center gap-0.5 text-slate-300 hover:text-cyan-300 disabled:opacity-50"
-                          >
-                            <RefreshCw className={`h-3 w-3 ${isRetrying ? 'animate-spin' : ''}`} />
-                            {isRetrying ? 'Retrying...' : 'Retry'}
-                          </button>
-                        )}
-
-                        {del.status === 'PENDING_APPROVAL' && del.canApproveDispatch ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => onRejectDelivery(del.id)}
-                              className="inline-flex items-center gap-0.5 text-red-400 hover:text-red-300"
-                            >
-                              <XCircle className="h-3 w-3" />
-                              Reject
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onApproveDelivery(del.id)}
-                              className="font-semibold text-emerald-400 hover:text-emerald-300"
-                            >
-                              Approve
-                            </button>
-                          </>
-                        ) : isBlocked || isUnavailable ? (
-                          <button
-                            type="button"
-                            onClick={() => onRejectDelivery(del.id)}
-                            className="inline-flex items-center gap-0.5 text-red-400 hover:text-red-300"
-                          >
-                            <XCircle className="h-3 w-3" />
-                            Cancel Hold
-                          </button>
-                        ) : del.status !== 'DELIVERED' ? (
-                          <button
-                            type="button"
-                            onClick={() => onAdvanceDelivery(del.id)}
-                            className="font-semibold text-cyan-400 hover:text-cyan-300"
-                          >
-                            Step Transit
-                          </button>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-emerald-400">
-                            <CheckCircle2 className="h-3 w-3" />
-                            Delivered
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })
+              deliveries.map((del) => (
+                <DeliveryCard
+                  key={del.id}
+                  delivery={del}
+                  retryingDeliveryId={retryingDeliveryId}
+                  autoTransitRunning={autoTransitRunning}
+                  onSelectMapEntity={onSelectMapEntity}
+                  onRetryRoute={onRetryRoute}
+                  onApproveDelivery={onApproveDelivery}
+                  onRejectDelivery={onRejectDelivery}
+                  onAdvanceDelivery={onAdvanceDelivery}
+                />
+              ))
             )}
           </div>
         </section>

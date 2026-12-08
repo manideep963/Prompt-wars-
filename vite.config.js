@@ -25,6 +25,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), reliefgridApiPlugin()],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.js'],
+    include: ['src/**/*.test.{js,jsx}'],
   },
 });

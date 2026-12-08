@@ -77,8 +77,8 @@ export default function SupplyManager({ suppliers, onRestockSupplier }) {
           </div>
 
           <div>
-            <label htmlFor="restock-qty" className="block text-xs font-medium text-slate-400">
-              Quantity to Add
+            <label htmlFor="restock-qty" className="block text-xs font-medium text-slate-300">
+              Quantity to Add <span className="text-red-300" aria-hidden="true">*</span>
             </label>
             <input
               id="restock-qty"
@@ -86,6 +86,10 @@ export default function SupplyManager({ suppliers, onRestockSupplier }) {
               min="1"
               max="5000"
               step="1"
+              required
+              aria-required="true"
+              aria-invalid={Boolean(formError)}
+              aria-describedby={formError ? 'restock-form-error' : undefined}
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100"
@@ -101,7 +105,7 @@ export default function SupplyManager({ suppliers, onRestockSupplier }) {
         </form>
 
         {formError && (
-          <p role="alert" className="mt-2 text-xs text-red-400">
+          <p id="restock-form-error" role="alert" className="mt-2 text-xs text-red-300">
             {formError}
           </p>
         )}

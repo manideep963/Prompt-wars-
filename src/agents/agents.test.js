@@ -88,7 +88,7 @@ describe('Open-Meteo Free Live Weather Integration (Parsing, Caching & Failure H
         }),
       };
     });
-    globalThis.fetch = fetchMock;
+    globalThis.fetch = /** @type {any} */ (fetchMock);
 
     try {
       const first = await fetchLiveWeather(19.088, 72.892);
@@ -144,7 +144,7 @@ describe('OSRM Backend Handler & Response Parsing', () => {
   it('constructs OSRM URL with lng,lat and steps=true and handles NoRoute cleanly', async () => {
     const origFetch = globalThis.fetch;
     const requestedUrls = [];
-    globalThis.fetch = vi.fn(async (url) => {
+    globalThis.fetch = /** @type {any} */ (vi.fn(async (url) => {
       requestedUrls.push(url);
       return {
         ok: true,
@@ -155,7 +155,7 @@ describe('OSRM Backend Handler & Response Parsing', () => {
           routes: [],
         }),
       };
-    });
+    }));
 
     try {
       const req = {

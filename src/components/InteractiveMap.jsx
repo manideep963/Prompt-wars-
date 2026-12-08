@@ -2,23 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {
-  AlertTriangle,
-  Building2,
-  CheckCircle2,
-  Compass,
-  Layers,
-  MapPin,
-  Navigation,
-  Package,
-  RefreshCw,
-  ShieldAlert,
-  Truck,
-  X,
-} from 'lucide-react';
+import { Compass, Layers } from 'lucide-react';
 import { SECTOR_CONFIG } from '../data/sampleData.js';
 import { circlePolygonCoordinates, interpolateAlongWaypoints } from '../utils/geo.js';
 import { isActiveTransitStatus } from '../agents/transitWorkflow.js';
+import MapEntityInspector from './MapEntityInspector.jsx';
+import MapTextSummary from './MapTextSummary.jsx';
 
 const RISK_STYLE = {
   CRITICAL: {
@@ -130,6 +119,7 @@ export default function InteractiveMap({
   }, [vehicles, activeDeliveryByVehicle]);
 
   // Keep fresh references for MapLibre click handlers
+  /** @type {import('react').MutableRefObject<any>} */
   const latestRef = useRef({});
   useEffect(() => {
     latestRef.current = {
@@ -166,7 +156,7 @@ export default function InteractiveMap({
       style: styleUrl,
       center: [SECTOR_CONFIG.center.lng, SECTOR_CONFIG.center.lat],
       zoom: 11.2,
-      attributionControl: true,
+      attributionControl: { compact: false },
     });
 
     map.addControl(new NavigationControl({ showCompass: true }), 'top-right');
@@ -838,194 +828,24 @@ export default function InteractiveMap({
         </div>
 
         {/* Selected Entity Inspector Card */}
-        {selectedEntity && (
-          <div className="absolute bottom-3 right-3 z-20 w-80 max-w-[calc(100%-1.5rem)] rounded-xl border border-slate-700/90 bg-slate-950/95 p-3.5 shadow-2xl backdrop-blur">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                {selectedEntity.type === 'supplier' && <Package className="h-4 w-4 text-emerald-400" />}
-                {selectedEntity.type === 'centre' && <MapPin className="h-4 w-4 text-sky-400" />}
-                {selectedEntity.type === 'vehicle' && <Truck className="h-4 w-4 text-yellow-400" />}
-                {selectedEntity.type === 'zone' && <ShieldAlert className="h-4 w-4 text-red-400" />}
-                {selectedEntity.type === 'delivery' && <Navigation className="h-4 w-4 text-cyan-400" />}
-                {selectedEntity.type === 'facility' && <Building2 className="h-4 w-4 text-purple-400" />}
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
-                  {selectedEntity.type} · {selectedEntity.data.id}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onSelectEntity(null)}
-                aria-label="Close map inspector"
-                className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {selectedEntity.type === 'zone' && (
-              <div className="mt-2 space-y-1.5 text-xs text-slate-300">
-                <p className="font-semibold text-white">{selectedEntity.data.name}</p>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
-                      RISK_STYLE[selectedEntity.data.riskLevel]?.badge
-                    }`}
-                  >
-                    {selectedEntity.data.riskLevel}
-                  </span>
-                  {selectedEntity.data.isSimulated && (
-                    <span className="rounded border border-red-500/40 bg-red-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-red-300">
-                      SIMULATED
-                    </span>
-                  )}
-                </div>
-                <p className="font-mono text-slate-400">
-                  Water level: {selectedEntity.data.waterLevelCm} cm · Pop affected:{' '}
-                  {(selectedEntity.data.populationAffected || 0).toLocaleString()}
-                </p>
-                <p className="text-slate-400">{selectedEntity.data.notes}</p>
-              </div>
-            )}
-
-            {selectedEntity.type === 'supplier' && (
-              <div className="mt-2 space-y-1.5 text-xs text-slate-300">
-                <p className="font-semibold text-white">{selectedEntity.data.name}</p>
-                <p className="font-mono text-slate-400">
-                  Status: {selectedEntity.data.status} · Elev: {selectedEntity.data.elevationM}m
-                </p>
-                <div className="grid grid-cols-3 gap-1 pt-1 font-mono text-[11px]">
-                  {Object.entries(selectedEntity.data.inventory).map(([k, v]) => (
-                    <div key={k} className="rounded bg-slate-900 px-1.5 py-1">
-                      <span className="text-slate-400">{k}: </span>
-                      <span className="text-emerald-300">{v}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {selectedEntity.type === 'centre' && (
-              <div className="mt-2 space-y-1.5 text-xs text-slate-300">
-                <p className="font-semibold text-white">{selectedEntity.data.name}</p>
-                <p className="font-mono text-slate-400">
-                  Zone: {selectedEntity.data.zoneId} · Status: {selectedEntity.data.status}
-                </p>
-                <p className="font-mono text-sky-300">
-                  Occupancy: {selectedEntity.data.occupancy} / {selectedEntity.data.capacity}
-                </p>
-              </div>
-            )}
-
-            {selectedEntity.type === 'facility' && (
-              <div className="mt-2 space-y-1.5 text-xs text-slate-300">
-                <p className="font-semibold text-white">{selectedEntity.data.name}</p>
-                <p className="font-mono text-purple-300 uppercase">
-                  {selectedEntity.data.category} · {selectedEntity.data.source}
-                </p>
-                {selectedEntity.data.address && (
-                  <p className="text-slate-400">{selectedEntity.data.address}</p>
-                )}
-                <p className="font-mono text-[10px] text-slate-500">
-                  Retrieved: {new Date(selectedEntity.data.retrievedAt).toLocaleString()}
-                </p>
-              </div>
-            )}
-
-            {selectedEntity.type === 'vehicle' && (
-              <div className="mt-2 space-y-1.5 text-xs text-slate-300">
-                <p className="font-semibold text-white">{selectedEntity.data.callsign}</p>
-                <p className="font-mono text-slate-400">
-                  {selectedEntity.data.typeLabel} · Cap: {selectedEntity.data.capacityUnits} units
-                </p>
-                <p className="font-mono text-slate-300">
-                  Tracking: {selectedEntity.data.trackingMode || 'SIMULATED_GPS'} ·{' '}
-                  {selectedEntity.data.lat.toFixed(4)}, {selectedEntity.data.lng.toFixed(4)}
-                </p>
-                <p className="font-mono text-slate-300">
-                  Flood-Capable: {selectedEntity.data.floodCapable ? 'YES' : 'NO'} ·{' '}
-                  {selectedEntity.data.status.replace(/_/g, ' ')}
-                </p>
-                {selectedEntity.data.activeDelivery && (
-                  <p className="text-yellow-300">
-                    Assigned: {selectedEntity.data.activeDelivery.id} →{' '}
-                    {selectedEntity.data.activeDelivery.reliefCentreId} (
-                    {selectedEntity.data.activeDelivery.progressPct}%)
-                  </p>
-                )}
-              </div>
-            )}
-
-            {selectedEntity.type === 'delivery' && (
-              <div className="mt-2 space-y-2 text-xs text-slate-300">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-white">
-                    {selectedEntity.data.vehicleCallsign} → {selectedEntity.data.reliefCentreName}
-                  </p>
-                  <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
-                    {selectedEntity.data.transportModeLabel || 'Road'}
-                  </span>
-                </div>
-                <p className="font-mono text-[11px] text-slate-400">
-                  {selectedEntity.data.transportMode === 'WATER'
-                    ? 'Water Corridor: '
-                    : selectedEntity.data.transportMode === 'AIR'
-                      ? 'Air Vector: '
-                      : 'Route Dist: '}
-                  {selectedEntity.data.distanceKm !== null
-                    ? `${selectedEntity.data.distanceKm} km (~${selectedEntity.data.etaMinutes}m)`
-                    : `Unavailable (Est. direct: ${selectedEntity.data.estimatedStraightLineKm} km)`}{' '}
-                  · {selectedEntity.data.coordinateCount || 0} pts
-                </p>
-                <p className="font-mono text-[11px] text-cyan-300">
-                  {selectedEntity.data.routeProvider} · {selectedEntity.data.routeVerification}
-                </p>
-                {selectedEntity.data.isSimulatedRoute && (
-                  <p className="font-mono text-[10px] text-purple-300">
-                    SIMULATED MULTI-MODAL CORRIDOR (APPROVAL REQUIRED)
-                  </p>
-                )}
-                <div className="flex items-start gap-1.5 rounded border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] text-amber-200">
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-                  <span>{selectedEntity.data.safetyNotice}</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {onRetryRoute && (
-                    <button
-                      type="button"
-                      onClick={() => onRetryRoute(selectedEntity.data.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 hover:border-cyan-500"
-                    >
-                      <RefreshCw className="h-3 w-3" />
-                      Retry Route
-                    </button>
-                  )}
-                  {selectedEntity.data.status === 'PENDING_APPROVAL' &&
-                    selectedEntity.data.canApproveDispatch &&
-                    onApproveDelivery && (
-                      <button
-                        type="button"
-                        onClick={() => onApproveDelivery(selectedEntity.data.id)}
-                        className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Approve & Dispatch
-                      </button>
-                    )}
-                  {isActiveTransitStatus(selectedEntity.data.status) && onAdvanceDelivery && (
-                    <button
-                        type="button"
-                        onClick={() => onAdvanceDelivery(selectedEntity.data.id)}
-                        className="flex-1 rounded-lg bg-cyan-500/20 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30"
-                      >
-                        Advance Transit
-                      </button>
-                    )}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        <MapEntityInspector
+          selectedEntity={selectedEntity}
+          riskStyles={RISK_STYLE}
+          onClose={() => onSelectEntity(null)}
+          onRetryRoute={onRetryRoute}
+          onApproveDelivery={onApproveDelivery}
+          onAdvanceDelivery={onAdvanceDelivery}
+        />
       </div>
+
+      {/* Accessible Textual Alternative to MapLibre Canvas */}
+      <MapTextSummary
+        zones={zones}
+        reliefCentres={reliefCentres}
+        suppliers={suppliers}
+        deliveries={deliveries}
+        onSelectEntity={onSelectEntity}
+      />
     </section>
   );
 }

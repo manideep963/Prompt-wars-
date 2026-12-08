@@ -153,7 +153,8 @@ export default function RequestsManager({
                 placeholder="e.g., Ward 4 shelter water shortage"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500"
+                aria-describedby={error ? 'request-form-error' : undefined}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-400"
               />
             </div>
           </div>
@@ -163,7 +164,7 @@ export default function RequestsManager({
               <div key={cat.key}>
                 <label
                   htmlFor={`req-item-${cat.key}`}
-                  className="block text-[11px] font-medium text-slate-400"
+                  className="block text-[11px] font-medium text-slate-300"
                 >
                   {cat.label} ({cat.unit})
                 </label>
@@ -173,6 +174,8 @@ export default function RequestsManager({
                   min="0"
                   max="2000"
                   step="1"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'request-form-error' : undefined}
                   value={items[cat.key]}
                   onChange={(e) => handleQtyChange(cat.key, e.target.value)}
                   className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100"
@@ -184,7 +187,7 @@ export default function RequestsManager({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               {error && (
-                <p role="alert" className="text-xs text-red-400">
+                <p id="request-form-error" role="alert" className="text-xs text-red-300">
                   {error}
                 </p>
               )}

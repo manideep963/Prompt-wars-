@@ -157,7 +157,7 @@ export default function OverviewSection({
                   <div className="mt-0.5 font-mono text-base font-bold text-white">
                     {weather.current.temperatureC.toFixed(1)}°C
                   </div>
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-400">
                     Feels like {weather.current.apparentTemperatureC.toFixed(1)}°C
                   </span>
                 </div>
@@ -167,7 +167,7 @@ export default function OverviewSection({
                   <div className="mt-0.5 font-mono text-base font-bold text-white">
                     {weather.current.rainfallMmH.toFixed(1)} mm
                   </div>
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-400">
                     {weather.current.conditionLabel}
                   </span>
                 </div>
@@ -213,7 +213,7 @@ export default function OverviewSection({
               {showForecast ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
           </div>
-          <div className="mt-1 text-[10px] text-slate-500">Weather data by Open-Meteo.com</div>
+          <div className="mt-1 text-[10px] text-slate-400">Weather data by Open-Meteo.com</div>
         </section>
 
         {/* 3. Response Summary */}

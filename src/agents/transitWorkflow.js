@@ -495,6 +495,19 @@ export async function recoverSingleDeliveryWorkflow({
  * Water -> Amphibious -> Air -> Human Intervention), and stages eligible missions at
  * AWAITING_APPROVAL (mandatory human approval before dispatch).
  */
+/**
+ * @param {object} params
+ * @param {any[]} [params.deliveries]
+ * @param {any[]} [params.vehicles]
+ * @param {any[]} [params.suppliers]
+ * @param {any[]} [params.requests]
+ * @param {any[]} [params.reliefCentres]
+ * @param {any[]} [params.hazardZones]
+ * @param {any} [params.weather]
+ * @param {any[]} [params.waterCorridors]
+ * @param {any} [params.osrmFetcher]
+ * @param {(progress: { step: number, label: string, processed?: number, total?: number }) => void} [params.onProgress]
+ */
 export async function runAutoTransitWorkflow({
   deliveries = [],
   vehicles = [],

@@ -148,15 +148,22 @@ export default function RainfallChart({ weather, loading, error, onRefresh }) {
                       }`}
                       style={{ height: `${pct * 0.55}%` }}
                     />
-                    <span className="font-mono text-[9px] text-sky-300/80">
+                    <span className="font-mono text-[9px] text-sky-300">
                       {slot.precipProbPct ?? 0}%
                     </span>
-                    <span className="font-mono text-[10px] text-slate-500">{slot.hour}</span>
+                    <span className="font-mono text-[10px] text-slate-400">{slot.hour}</span>
                   </div>
                 );
               })}
             </div>
           </div>
+
+          <p className="sr-only">
+            Hourly rainfall forecast:{' '}
+            {hourly
+              .map((slot) => `${slot.hour} ${slot.rainMm.toFixed(1)} mm (${slot.precipProbPct ?? 0}% probability)`)
+              .join(', ')}
+          </p>
         </div>
       )}
 

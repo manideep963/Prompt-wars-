@@ -49,23 +49,37 @@ export default function ResourcesSection({
             { id: 'supplies', label: `Supplies (${suppliers.length} hubs)`, icon: Package },
             { id: 'vehicles', label: `Vehicles (${vehicles.length})`, icon: Truck },
             { id: 'requests', label: `Relief Requests (${requests.length})`, icon: ClipboardList },
-          ].map((tab) => {
+          ].map((tab, idx, allTabs) => {
             const Icon = tab.icon;
             const active = subTab === tab.id;
             return (
               <button
                 key={tab.id}
+                id={`res-tab-${tab.id}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls={`res-panel-${tab.id}`}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setSubTab(tab.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight') {
+                    const next = allTabs[(idx + 1) % allTabs.length];
+                    setSubTab(next.id);
+                    document.getElementById(`res-tab-${next.id}`)?.focus();
+                  } else if (e.key === 'ArrowLeft') {
+                    const prev = allTabs[(idx - 1 + allTabs.length) % allTabs.length];
+                    setSubTab(prev.id);
+                    document.getElementById(`res-tab-${prev.id}`)?.focus();
+                  }
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? 'border border-cyan-500/40 bg-cyan-500/20 text-cyan-200'
-                    : 'border border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
+                    : 'border border-slate-800 bg-slate-900 text-slate-300 hover:text-white'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 {tab.label}
               </button>
             );
@@ -74,11 +88,18 @@ export default function ResourcesSection({
       </div>
 
       {subTab === 'supplies' && (
-        <SupplyManager suppliers={suppliers} onRestockSupplier={onRestockSupplier} />
+        <div id="res-panel-supplies" role="tabpanel" aria-labelledby="res-tab-supplies">
+          <SupplyManager suppliers={suppliers} onRestockSupplier={onRestockSupplier} />
+        </div>
       )}
 
       {subTab === 'vehicles' && (
-        <section className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4">
+        <section
+          id="res-panel-vehicles"
+          role="tabpanel"
+          aria-labelledby="res-tab-vehicles"
+          className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-white">Fleet Vehicles</h3>
@@ -168,7 +189,12 @@ export default function ResourcesSection({
       )}
 
       {subTab === 'requests' && (
-        <div className="space-y-3">
+        <div
+          id="res-panel-requests"
+          role="tabpanel"
+          aria-labelledby="res-tab-requests"
+          className="space-y-3"
+        >
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {['ALL', 'OPEN', 'ALLOCATED'].map((f) => (
               <button

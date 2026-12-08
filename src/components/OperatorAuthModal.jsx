@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, Lock, ShieldCheck, X } from 'lucide-react';
 
 export default function OperatorAuthModal({
@@ -12,6 +12,50 @@ export default function OperatorAuthModal({
   const [showPasscode, setShowPasscode] = useState(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const dialogRef = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const usernameInputRef = useRef(/** @type {HTMLInputElement | null} */ (null));
+  const previousFocusRef = useRef(/** @type {HTMLElement | null} */ (null));
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusTimer = setTimeout(() => {
+      usernameInputRef.current?.focus();
+    }, 0);
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          /** @type {HTMLElement} */ (last).focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          /** @type {HTMLElement} */ (first).focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -45,7 +89,10 @@ export default function OperatorAuthModal({
       aria-labelledby="commander-auth-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-sm rounded-xl border border-slate-700 bg-[#0b1220] p-5 shadow-2xl">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-sm rounded-xl border border-slate-700 bg-[#0b1220] p-5 shadow-2xl"
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-cyan-400" />
@@ -80,14 +127,18 @@ export default function OperatorAuthModal({
         <form onSubmit={handleSubmit} className="mt-4 space-y-3 text-xs">
           <div>
             <label htmlFor="auth-username" className="block font-medium text-slate-300">
-              Operator Username
+              Operator Username <span className="text-red-300" aria-hidden="true">*</span>
             </label>
             <input
+              ref={usernameInputRef}
               id="auth-username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
+              aria-required="true"
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'auth-form-error' : undefined}
               autoComplete="username"
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-cyan-500 focus:outline-none"
             />
@@ -95,7 +146,7 @@ export default function OperatorAuthModal({
 
           <div>
             <label htmlFor="auth-passcode" className="block font-medium text-slate-300">
-              Command Passcode
+              Command Passcode <span className="text-red-300" aria-hidden="true">*</span>
             </label>
             <div className="relative mt-1">
               <input
@@ -104,6 +155,9 @@ export default function OperatorAuthModal({
                 value={effectivePasscode}
                 onChange={(e) => setPasscode(e.target.value)}
                 required
+                aria-required="true"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'auth-form-error' : undefined}
                 autoComplete="current-password"
                 placeholder={usingDefaultPasscode ? 'relief-cmd-2026' : 'Enter commander passcode'}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 pr-9 font-mono text-slate-100 focus:border-cyan-500 focus:outline-none"
@@ -112,15 +166,20 @@ export default function OperatorAuthModal({
                 type="button"
                 onClick={() => setShowPasscode(!effectiveShowPasscode)}
                 aria-label={effectiveShowPasscode ? 'Hide passcode' : 'Show passcode'}
-                className="absolute inset-y-0 right-2 flex items-center text-slate-400 hover:text-slate-200"
+                aria-pressed={effectiveShowPasscode}
+                className="absolute inset-y-0 right-2 flex items-center text-slate-300 hover:text-white"
               >
-                {effectiveShowPasscode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {effectiveShowPasscode ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
           </div>
 
           {error && (
-            <p role="alert" className="rounded border border-red-500/40 bg-red-500/15 px-2.5 py-1.5 text-red-200">
+            <p
+              id="auth-form-error"
+              role="alert"
+              className="rounded border border-red-500/40 bg-red-500/15 px-2.5 py-1.5 text-red-200"
+            >
               {error}
             </p>
           )}

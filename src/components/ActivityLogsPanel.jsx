@@ -133,7 +133,7 @@ export default function ActivityLogsPanel({
         {/* Simplified Primary Filters */}
         <div
           className="mt-3 flex flex-wrap gap-1.5 border-b border-slate-800/80 pb-3"
-          role="tablist"
+          role="group"
           aria-label="Activity category filters"
         >
           {PRIMARY_ACTIVITY_FILTERS.map((filter) => {
@@ -143,17 +143,16 @@ export default function ActivityLogsPanel({
               <button
                 key={filter.id}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
+                aria-pressed={isActive}
                 onClick={() => setPrimaryFilter(filter.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   isActive
                     ? 'border border-cyan-500/40 bg-cyan-500/20 text-cyan-200'
-                    : 'border border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
+                    : 'border border-slate-800 bg-slate-900 text-slate-300 hover:text-white'
                 }`}
               >
                 <span>{filter.label}</span>
-                <span className="font-mono text-[10px] opacity-75">{count}</span>
+                <span className="font-mono text-[10px] opacity-85">{count}</span>
               </button>
             );
           })}
@@ -162,7 +161,7 @@ export default function ActivityLogsPanel({
         {/* Activity Cards List */}
         <div className="mt-3 space-y-3 max-h-[640px] overflow-y-auto pr-1">
           {filteredCards.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">
+            <p className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
               No activities match the selected filter yet.
             </p>
           ) : (
@@ -255,11 +254,11 @@ export default function ActivityLogsPanel({
                     <div className="mt-2.5 space-y-2 rounded-lg border border-slate-800 bg-[#050911] p-3 font-mono text-[11px] text-slate-300">
                       <div className="grid gap-2 sm:grid-cols-2">
                         <div className="break-words">
-                          <span className="text-slate-500">Data Origin: </span>
+                          <span className="text-slate-400">Data Origin: </span>
                           <span>{card.technicalDetails.dataOrigin}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500">Execution: </span>
+                          <span className="text-slate-400">Execution: </span>
                           <span>
                             {card.technicalDetails.executionStatus} ·{' '}
                             {card.technicalDetails.durationMs}
@@ -268,12 +267,12 @@ export default function ActivityLogsPanel({
                       </div>
 
                       <div className="break-words">
-                        <span className="text-slate-500">Inputs: </span>
+                        <span className="text-slate-400">Inputs: </span>
                         <span className="text-slate-300">{card.technicalDetails.rawInput}</span>
                       </div>
 
-                      <div className="max-h-32 overflow-y-auto break-words rounded border border-slate-800/80 bg-slate-950/80 p-2 text-slate-400">
-                        <div className="mb-1 text-[10px] uppercase text-slate-500">
+                      <div className="max-h-32 overflow-y-auto break-words rounded border border-slate-800/80 bg-slate-950/80 p-2 text-slate-300">
+                        <div className="mb-1 text-[10px] uppercase text-slate-400">
                           Original Agent Output
                         </div>
                         <pre className="whitespace-pre-wrap font-mono text-[11px]">
@@ -284,7 +283,7 @@ export default function ActivityLogsPanel({
                       {card.technicalDetails.routeBreakdown &&
                         card.technicalDetails.routeBreakdown.length > 0 && (
                           <div className="max-h-40 overflow-y-auto rounded border border-slate-800/80 bg-slate-950/80 p-2">
-                            <div className="mb-1 text-[10px] uppercase text-slate-500">
+                            <div className="mb-1 text-[10px] uppercase text-slate-400">
                               Route Geometry &amp; Hazard Breakdown
                             </div>
                             <div className="space-y-1 text-[11px] text-slate-300">

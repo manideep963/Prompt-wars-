@@ -13,6 +13,7 @@ import {
 import { INITIAL_SUPPLIERS, INITIAL_VEHICLES } from '../data/sampleData.js';
 
 function mockReq({ method = 'GET', url = '/api/status', headers = {}, body = null }) {
+  /** @type {any} */
   const emitter = new EventEmitter();
   emitter.method = method;
   emitter.url = url;

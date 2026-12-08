@@ -84,7 +84,7 @@ export async function runEmergencyOrchestration({
   useOsrm = true,
   useGemini = true,
   requireApproval = true,
-  osrmFetcher,
+  osrmFetcher = undefined,
 }) {
   const orchStart = Date.now();
   const logs = [];
@@ -133,6 +133,9 @@ export async function runEmergencyOrchestration({
       hazardZones: disasterOut.updatedZones,
       osrmFetcher: async () => ({
         ok: false,
+        provider: 'OSRM',
+        endpoint: null,
+        requestUrl: null,
         osrmCode: 'Disabled',
         error: 'OSRM routing disabled',
         routes: [],
